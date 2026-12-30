@@ -16,22 +16,30 @@ Background work is the default: launches stay **below** your windows (`placement
 
 ## Install
 
-Run the PowerShell installer. If precompiled PE64 binaries (`dist\skydyve\skydyve.exe` + `skydyve-daemon.exe`) are present, **no Python installation is required** on the target Windows machine; otherwise it automatically bootstraps Python 3.12 via `winget` and installs from source. It installs binaries/shims into `%LOCALAPPDATA%\Skydyve\bin`, appends to your User `PATH` (`HKCU\Environment` + `WM_SETTINGCHANGE`), registers login autostart (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`), generates the B&W 6-triangle `.ico` icon, registers `skydyve mcp` in detected Windows AI clients, and installs global `SKILL.md` files:
+Run the one-line PowerShell installer. By default it downloads the precompiled Windows PE64 binary bundle (`skydyve.exe` + `skydyve-daemon.exe` from [GitHub Releases](https://github.com/MO3-Labs/skydyve-windows/releases)) — **no Python installation required** — and falls back automatically to cloning/downloading from GitHub + bootstrapping Python 3.12 via `winget` when `-FromSource` is passed or offline. It installs binaries into `%LOCALAPPDATA%\Skydyve\bin`, appends to your User `PATH` (`HKCU\Environment` + `WM_SETTINGCHANGE`), registers login autostart (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`), generates the B&W 6-triangle `.ico` icon, registers `skydyve mcp` in detected Windows AI clients, and installs global `SKILL.md` files:
 
 ```powershell
-# Interactive install from a local clone or release bundle
-.\install.ps1
+# One-line remote install (PowerShell — zero Python required)
+irm https://raw.githubusercontent.com/MO3-Labs/skydyve-windows/main/install.ps1 | iex
 
-# Non-interactive / agent-friendly install
-.\install.ps1 -Yes -NonInteractive
+# Non-interactive / agent-friendly one-line remote install
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/MO3-Labs/skydyve-windows/main/install.ps1))) -Yes -NonInteractive
 ```
 
-Or install directly as a Python package:
+Or install directly via `pip` from GitHub, or from a local clone:
 
 ```powershell
-pip install .
+# Direct pip install from GitHub
+pip install git+https://github.com/MO3-Labs/skydyve-windows.git
 skydyve install
+
+# Local clone install
+git clone https://github.com/MO3-Labs/skydyve-windows.git
+cd skydyve-windows
+.\install.ps1
 ```
+
+> Precompiled Windows PE64 release zips (`skydyve-win64.zip`) are also available directly on [GitHub Releases](https://github.com/MO3-Labs/skydyve-windows/releases).
 
 ### Installer Flags (`install.ps1`)
 
@@ -39,6 +47,7 @@ skydyve install
 | --- | --- |
 | `-Yes` | Skip confirmation prompts (agent-friendly). |
 | `-NonInteractive` | Never prompt interactively; runs in plain console mode. |
+| `-FromSource` | Skip precompiled release download and install from Python source instead. |
 | `-NoDeps` | Check dependencies only; do not invoke `winget` to bootstrap Python. |
 | `-NoOcrDeps` | Skip optional Tesseract OCR checks/setup. |
 | `-NoVoiceDeps` | Skip optional voice extras (`piper-tts`, `edge-tts`, `faster-whisper`). |
@@ -47,6 +56,8 @@ skydyve install
 | `-NoModifyPath` | Do not append `%LOCALAPPDATA%\Skydyve\bin` to User `PATH`. |
 | `-Agent <names>` | Configure only the named agent(s) (e.g. `-Agent claude,cursor,gemini`). |
 | `-Dir <path>` | Custom install directory (default: `%LOCALAPPDATA%\Skydyve`). |
+| `-Repo <url>` | Custom git repository URL for remote installs (default: `https://github.com/MO3-Labs/skydyve-windows.git`). |
+| `-Ref <branch\|tag>` | Git branch or tag to install when using `-FromSource` (default: `main`). |
 
 ## Architecture
 
