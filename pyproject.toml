@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skydyve"
+version = "0.2.0"
+description = "Windows desktop automation CLI, background daemon, and MCP server"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+voice = ["edge-tts>=7.0", "faster-whisper>=1.0", "piper-tts>=1.2"]
+
+[project.scripts]
+skydyve = "skydyve.__main__:main"
+
+[project.gui-scripts]
+skydyve-daemon = "skydyve.daemon:run_daemon"
+
+[tool.setuptools.packages.find]
+include = ["skydyve*"]
+
+[tool.setuptools.package-data]
+skydyve = [
+  "assets/*",
+]
