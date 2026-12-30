@@ -18,25 +18,38 @@ Background work is the default: launches stay **below** your windows (`placement
 
 Run the one-line PowerShell installer. By default it downloads the precompiled Windows PE64 binary bundle (`skydyve.exe` + `skydyve-daemon.exe` from [GitHub Releases](https://github.com/MO3-Labs/skydyve-windows/releases)) — **no Python installation required** — and falls back automatically to cloning/downloading from GitHub + bootstrapping Python 3.12 via `winget` when `-FromSource` is passed or offline. It installs binaries into `%LOCALAPPDATA%\Skydyve\bin`, appends to your User `PATH` (`HKCU\Environment` + `WM_SETTINGCHANGE`), registers login autostart (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`), generates the B&W 6-triangle `.ico` icon, registers `skydyve mcp` in detected Windows AI clients, and installs global `SKILL.md` files:
 
-```powershell
-# One-line remote install (PowerShell — zero Python required)
-irm https://raw.githubusercontent.com/MO3-Labs/skydyve-windows/main/install.ps1 | iex
+One-line remote install (PowerShell — zero Python required):
 
-# Non-interactive / agent-friendly one-line remote install
+```powershell
+irm https://raw.githubusercontent.com/MO3-Labs/skydyve-windows/main/install.ps1 | iex
+```
+
+Non-interactive / agent-friendly one-line remote install:
+
+```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/MO3-Labs/skydyve-windows/main/install.ps1))) -Yes -NonInteractive
 ```
 
-Or install directly via `pip` from GitHub, or from a local clone:
+Or install directly via `pip` from GitHub:
 
 ```powershell
-# Direct pip install from GitHub
 pip install git+https://github.com/MO3-Labs/skydyve-windows.git
-skydyve install
+```
 
-# Local clone install
+Then run post-install setup (PATH, autostart, icon, MCP wiring, and global skills):
+
+```powershell
+skydyve install
+```
+
+Or install from a local clone:
+
+```powershell
 git clone https://github.com/MO3-Labs/skydyve-windows.git
-cd skydyve-windows
-.\install.ps1
+```
+
+```powershell
+.\skydyve-windows\install.ps1
 ```
 
 > Precompiled Windows PE64 release zips (`skydyve-win64.zip`) are also available directly on [GitHub Releases](https://github.com/MO3-Labs/skydyve-windows/releases).
@@ -123,40 +136,163 @@ Key defaults: `zOrderPolicy: "background"`, `backgroundPlacement: "below"`, `use
 
 ## CLI Usage
 
+### Diagnostics, Daemon Lifecycle, and MCP Registration
+
+Check Windows environment, Win32/COM capabilities, and daemon health:
+
 ```powershell
-# Diagnostics, daemon lifecycle, and MCP registration
 skydyve doctor
+```
+
+Show live daemon, target, browser, voice, and workspace status:
+
+```powershell
 skydyve status
+```
+
+Preview detected Windows AI clients without modifying configs:
+
+```powershell
 skydyve mcp-setup --check
+```
+
+Register `skydyve mcp` in detected Windows AI clients:
+
+```powershell
 skydyve mcp-setup
+```
+
+Check background daemon status:
+
+```powershell
 skydyve daemon status
+```
+
+Stop the background daemon:
+
+```powershell
 skydyve daemon stop
+```
 
-# Inspect live world model, windows, system, and semantic UI tree
+### Inspect World Model, Windows, System, and Semantic UI Tree
+
+Read the live world model and recent event deltas:
+
+```powershell
 skydyve context
+```
+
+List top-level windows with exact Z-order, occlusion, and capabilities:
+
+```powershell
 skydyve windows
+```
+
+Bind a target window (e.g. `w2`):
+
+```powershell
 skydyve windows target w2
+```
+
+Capture an interactive semantic UI snapshot filtered by text:
+
+```powershell
 skydyve snapshot --window w2 --interactive --find "Save"
+```
+
+Inspect system power/battery status:
+
+```powershell
 skydyve system power
+```
+
+Inspect mounted Windows drives and free space:
+
+```powershell
 skydyve system mounts
+```
+
+Inspect session memory and bound target state:
+
+```powershell
 skydyve memory
+```
 
-# Background launch (below user windows) or isolated CreateDesktopW hidden workspace
+### Background Launch & Isolated Hidden Workspace
+
+Launch an application below user windows (focus-free default):
+
+```powershell
 skydyve launch notepad.exe
+```
+
+Launch an application on an isolated hidden desktop (`CreateDesktopW`):
+
+```powershell
 skydyve launch notepad.exe --placement hidden
+```
+
+Start the isolated hidden workspace desktop:
+
+```powershell
 skydyve workspace start
+```
 
-# Focus-free input (UIA/Win32 -> CDP -> PostMessageW)
+### Focus-Free Input (UIA/Win32 -> CDP -> `PostMessageW`)
+
+Fill a semantic input ref sequentially with readback verification:
+
+```powershell
 skydyve fill e2 "hello windows"
-skydyve click e3
-skydyve window-input click --window w2 --x 40 --y 80
-skydyve window-input press --window w2 --combo "Control+s"
+```
 
-# Background browser (CDP) & Voice Mode & HUD
+Click a semantic UI ref without stealing focus:
+
+```powershell
+skydyve click e3
+```
+
+Send a window-relative background click at `(x, y)`:
+
+```powershell
+skydyve window-input click --window w2 --x 40 --y 80
+```
+
+Send a key combination directly to a bound background window:
+
+```powershell
+skydyve window-input press --window w2 --combo "Control+s"
+```
+
+### Background Browser (CDP), Voice Mode, and HUD
+
+Start the managed background Chromium/Edge/Brave browser:
+
+```powershell
 skydyve browser start
+```
+
+Navigate the background browser to a URL:
+
+```powershell
 skydyve browser navigate https://example.com
+```
+
+Capture a semantic snapshot of the background browser page:
+
+```powershell
 skydyve browser snapshot
+```
+
+Check Voice Mode status:
+
+```powershell
 skydyve voice status
+```
+
+Check 8-hexagon layered HUD state:
+
+```powershell
 skydyve hud state
 ```
 
@@ -196,28 +332,30 @@ skydyve hud state
 
 Compiles two PE32+ x86-64 binaries sharing one `_internal/` runtime directory (`dist/skydyve/skydyve.exe` console + `dist/skydyve/skydyve-daemon.exe` windowed, with embedded `.ico` and `PerMonitorV2` DPI manifest):
 
+On Windows 10/11:
+
 ```powershell
-# On Windows 10/11
 .\build\build_exe.ps1
 ```
 
+Cross-building on Linux using Wine 10.0 + Xvfb:
+
 ```bash
-# Cross-building on Linux using Wine 10.0 + Xvfb
 bash scripts/build_wine_exe.sh
 ```
 
 ## Running Tests
 
 On Windows:
+
 ```powershell
 python -m pytest -vv tests/
 ```
 
 On Linux via Wine 10.0 + Xvfb (unit tests, live Win32/COM/Named-Pipe/CreateDesktopW API tests, dual-window focus-free GUI E2E, and layered HUD hit-test/render verification):
+
 ```bash
-export WINEPREFIX="$PWD/.wine-test"
-export WINEARCH="win64"
-xvfb-run -a -s "-screen 0 1920x1080x24" wine64 'C:\Python312\python.exe' -m pytest -vv tests/
+WINEPREFIX="$PWD/.wine-test" WINEARCH="win64" xvfb-run -a -s "-screen 0 1920x1080x24" wine64 'C:\Python312\python.exe' -m pytest -vv tests/
 ```
 
 ## Uninstall
