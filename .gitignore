@@ -3,10 +3,11 @@ __pycache__/
 *$py.class
 *.egg-info/
 dist/
-build/
+build/skydyve/
 .pytest_cache/
 .venv/
 .wine-test/
+.wine-build/
 *.log
 *.tmp
 .DS_Store

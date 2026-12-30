@@ -122,6 +122,9 @@ if user32 is not None:
     user32.PostThreadMessageW.argtypes = [wintypes.DWORD, wintypes.UINT, WPARAM, LPARAM]
     user32.PostThreadMessageW.restype = wintypes.BOOL
 
+    user32.PostQuitMessage.argtypes = [ctypes.c_int]
+    user32.PostQuitMessage.restype = None
+
     user32.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, WPARAM, LPARAM]
     user32.SendMessageW.restype = LRESULT
 

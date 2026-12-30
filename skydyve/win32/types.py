@@ -26,6 +26,7 @@ SW_HIDE = 0
 SW_SHOWNORMAL = 1
 SW_SHOWMINIMIZED = 2
 SW_SHOWMAXIMIZED = 3
+SW_MAXIMIZE = 3
 SW_SHOWNOACTIVATE = 4
 SW_SHOW = 5
 SW_MINIMIZE = 6
@@ -467,6 +468,7 @@ class SYSTEM_POWER_STATUS(ctypes.Structure):
 
 
 class WAVEFORMATEX(ctypes.Structure):
+    _pack_ = 1
     _fields_ = [
         ("wFormatTag", wintypes.WORD),
         ("nChannels", wintypes.WORD),
